@@ -18,6 +18,12 @@
     <dependencies>
 
         <dependency>
+            <groupId>io.github.alekseigrindev</groupId>
+            <artifactId>contracts</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
             <groupId>com.microsoft.onnxruntime</groupId>
             <artifactId>onnxruntime</artifactId>
             <version>${onnxruntime.version}</version>

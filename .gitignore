@@ -21,6 +21,7 @@ private/
 .DS_Store
 *.iml
 .obsidian/
+:memory:.ses
 
 # Acquired corpus and downloaded models
 /corpus/

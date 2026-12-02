@@ -1,6 +1,6 @@
 package io.github.alekseigrindev.documentationintegrity.api.web.admin.run;
 
-import io.github.alekseigrindev.documentationintegrity.api.ingestion.SourceSynchronizationPublisher;
+import io.github.alekseigrindev.documentationintegrity.api.ingestion.run.SourceSynchronizationPublisher;
 import io.github.alekseigrindev.documentationintegrity.contracts.ingestion.SourceSynchronizationCommand;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

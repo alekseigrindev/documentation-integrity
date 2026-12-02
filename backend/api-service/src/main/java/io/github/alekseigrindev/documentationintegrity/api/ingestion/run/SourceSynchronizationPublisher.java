@@ -1,4 +1,4 @@
-package io.github.alekseigrindev.documentationintegrity.api.ingestion;
+package io.github.alekseigrindev.documentationintegrity.api.ingestion.run;
 
 import io.github.alekseigrindev.documentationintegrity.contracts.ingestion.SourceSynchronizationCommand;
 import lombok.RequiredArgsConstructor;

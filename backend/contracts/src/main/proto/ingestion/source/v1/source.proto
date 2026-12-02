@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package documentationintegrity.ingestion.source.v1;
+
+option java_multiple_files = true;
+option java_package = "io.github.alekseigrindev.documentationintegrity.contracts.ingestion.source.v1";
+
+message ListSourcesRequest {
+
+}
+
+message ListSourcesResponse {
+  repeated Source sources = 1;
+}
+
+service SourceService {
+  rpc ListSources(ListSourcesRequest) returns (ListSourcesResponse);
+}
+
+message Source {
+  string id = 1;
+  string publisher_id = 2;
+  string connector_type = 3;
+  string source_key = 4;
+  string name = 5;
+  optional string description = 6;
+  optional string source_url = 7;
+  optional string license_name = 8;
+  optional string license_url = 9;
+  optional string access_policy_url = 10;
+}

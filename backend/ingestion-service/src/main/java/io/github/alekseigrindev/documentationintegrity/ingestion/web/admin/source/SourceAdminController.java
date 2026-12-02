@@ -29,11 +29,6 @@ public class SourceAdminController {
         return ResponseEntity.status(status).body(sourceMapper.toResponse(result.source()));
     }
 
-    @GetMapping
-    public ResponseEntity<List<SourceResponse>> getAll() {
-        return ResponseEntity.ok(sourceMapper.toResponseList(sourceService.findAll()));
-    }
-
     @PutMapping("/{sourceId}")
     public ResponseEntity<SourceResponse> update(
             @PathVariable UUID sourceId,

@@ -18,6 +18,11 @@
     <dependencies>
 
         <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-grpc-server</artifactId>
+        </dependency>
+
+        <dependency>
             <groupId>io.github.alekseigrindev</groupId>
             <artifactId>contracts</artifactId>
             <version>${project.version}</version>

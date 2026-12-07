@@ -1,24 +1,54 @@
 package io.github.alekseigrindev.documentationintegrity.ingestion.source;
 
+import io.github.alekseigrindev.documentationintegrity.contracts.ingestion.source.v1.RegisterSourceRequest;
+import io.github.alekseigrindev.documentationintegrity.contracts.ingestion.source.v1.UpdateSourceRequest;
 import io.github.alekseigrindev.documentationintegrity.ingestion.command.SourceRegistration;
 import io.github.alekseigrindev.documentationintegrity.ingestion.command.SourceUpdate;
-import io.github.alekseigrindev.documentationintegrity.ingestion.web.admin.source.SourceRegistrationRequest;
-import io.github.alekseigrindev.documentationintegrity.ingestion.web.admin.source.SourceResponse;
-import io.github.alekseigrindev.documentationintegrity.ingestion.web.admin.source.SourceUpdateRequest;
+import io.github.alekseigrindev.documentationintegrity.ingestion.connector.ConnectorType;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 
-import java.util.List;
+import java.net.URI;
 
 @Mapper(componentModel = "spring")
 public interface SourceMapper {
 
-    SourceRegistration toSourceRegistration(SourceRegistrationRequest request);
+    SourceRegistration toSourceRegistration(RegisterSourceRequest request);
 
-    SourceUpdate toSourceUpdate(SourceUpdateRequest request);
+    SourceUpdate toSourceUpdate(UpdateSourceRequest request);
 
-    @Mapping(target = "publisherId", source = "publisher.id")
-    SourceResponse toResponse(Source source);
+    default io.github.alekseigrindev.documentationintegrity.contracts.ingestion.source.v1.Source toProto(Source source) {
+        io.github.alekseigrindev.documentationintegrity.contracts.ingestion.source.v1.Source.Builder builder =
+                io.github.alekseigrindev.documentationintegrity.contracts.ingestion.source.v1.Source.newBuilder()
+                        .setId(source.getId().toString())
+                        .setPublisherId(source.getPublisher().getId().toString())
+                        .setConnectorType(source.getConnectorType().getAlias())
+                        .setSourceKey(source.getSourceKey())
+                        .setName(source.getName());
 
-    List<SourceResponse> toResponseList(List<Source> sourceList);
+        if (source.getDescription() != null) {
+            builder.setDescription(source.getDescription());
+        }
+        if (source.getSourceUrl() != null) {
+            builder.setSourceUrl(source.getSourceUrl().toString());
+        }
+        if (source.getLicenseName() != null) {
+            builder.setLicenseName(source.getLicenseName());
+        }
+        if (source.getLicenseUrl() != null) {
+            builder.setLicenseUrl(source.getLicenseUrl().toString());
+        }
+        if (source.getAccessPolicyUrl() != null) {
+            builder.setAccessPolicyUrl(source.getAccessPolicyUrl().toString());
+        }
+
+        return builder.build();
+    }
+
+    default ConnectorType toConnectorType(String alias) {
+        return ConnectorType.fromAlias(alias);
+    }
+
+    default URI toUri(String value) {
+        return value == null ? null : URI.create(value);
+    }
 }

@@ -1,6 +1,5 @@
-package io.github.alekseigrindev.documentationintegrity.ingestion.web.admin.source;
+package io.github.alekseigrindev.documentationintegrity.api.web.admin.source;
 
-import io.github.alekseigrindev.documentationintegrity.ingestion.connector.ConnectorType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -9,7 +8,7 @@ import java.util.UUID;
 
 public record SourceUpdateRequest(
         @NotNull UUID publisherId,
-        @NotNull ConnectorType connectorType,
+        @NotNull String connectorType,
         @NotBlank String sourceKey,
         @NotBlank String name,
         URI sourceUrl

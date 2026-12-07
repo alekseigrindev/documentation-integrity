@@ -5,17 +5,6 @@ package documentationintegrity.ingestion.source.v1;
 option java_multiple_files = true;
 option java_package = "io.github.alekseigrindev.documentationintegrity.contracts.ingestion.source.v1";
 
-message ListSourcesRequest {
-
-}
-
-message ListSourcesResponse {
-  repeated Source sources = 1;
-}
-
-service SourceService {
-  rpc ListSources(ListSourcesRequest) returns (ListSourcesResponse);
-}
 
 message Source {
   string id = 1;
@@ -28,4 +17,49 @@ message Source {
   optional string license_name = 8;
   optional string license_url = 9;
   optional string access_policy_url = 10;
+}
+
+message ListSourcesRequest {
+}
+
+message ListSourcesResponse {
+  repeated Source sources = 1;
+}
+
+
+message RegisterSourceRequest {
+  string publisher_id = 1;
+  string connector_type = 2;
+  string source_key = 3;
+  string name = 4;
+  optional string description = 5;
+  optional string source_url = 6;
+  optional string license_name = 7;
+  optional string license_url = 8;
+  optional string access_policy_url = 9;
+}
+
+message RegisterSourceResponse {
+  Source source = 1;
+  bool created = 2;
+}
+
+
+message UpdateSourceRequest {
+  string source_id = 1;
+  string publisher_id = 2;
+  string connector_type = 3;
+  string source_key = 4;
+  string name = 5;
+  optional string source_url = 6;
+}
+
+message UpdateSourceResponse {
+  Source source = 1;
+}
+
+service SourceService {
+  rpc ListSources(ListSourcesRequest) returns (ListSourcesResponse);
+  rpc RegisterSource(RegisterSourceRequest) returns (RegisterSourceResponse);
+  rpc UpdateSource(UpdateSourceRequest) returns (UpdateSourceResponse);
 }

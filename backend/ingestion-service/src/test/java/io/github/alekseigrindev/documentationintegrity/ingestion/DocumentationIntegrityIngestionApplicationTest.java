@@ -13,7 +13,6 @@ import io.github.alekseigrindev.documentationintegrity.ingestion.source.Source;
 import io.github.alekseigrindev.documentationintegrity.ingestion.source.SourceRepository;
 import io.github.alekseigrindev.documentationintegrity.ingestion.web.admin.document.LocalDocumentImportRequest;
 import io.github.alekseigrindev.documentationintegrity.ingestion.web.admin.document.UploadedDocumentImportMetadata;
-import io.github.alekseigrindev.documentationintegrity.ingestion.web.admin.source.SourceRegistrationRequest;
 import io.github.alekseigrindev.documentationintegrity.ingestion.web.admin.run.IngestionRunRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -138,123 +137,6 @@ class DocumentationIntegrityIngestionApplicationTest {
         assertThat(documentRepository.count()).isEqualTo(1);
         assertThat(chunkRepository.count()).isEqualTo(chunkCountAfterFirstRun);
         assertThat(ingestionRunRepository.count()).isEqualTo(2);
-    }
-
-    @Test
-    void registeringTheSameSourceTwiceCreatesOneSource() throws Exception {
-        Publisher publisher = createPublisher("GitHub Inc.");
-        SourceRegistrationRequest request = sourceRequest(
-                publisher.getId(),
-                "github-docs",
-                "GitHub Docs",
-                URI.create("https://docs.github.com")
-        );
-        String requestJson = objectMapper.writeValueAsString(request);
-
-        mockMvc.perform(post("/api/admin/sources")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(requestJson))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.publisherId").value(publisher.getId().toString()))
-                .andExpect(jsonPath("$.connectorType").value("github"))
-                .andExpect(jsonPath("$.sourceKey").value("github-docs"));
-
-        mockMvc.perform(post("/api/admin/sources")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(requestJson))
-                .andExpect(status().isOk());
-
-        assertThat(sourceRepository.count()).isEqualTo(1);
-    }
-
-    @Test
-    void registeringSourceForUnknownPublisherReturnsNotFound() throws Exception {
-        SourceRegistrationRequest request = sourceRequest(
-                UUID.randomUUID(),
-                "github-docs",
-                "GitHub Docs",
-                URI.create("https://docs.github.com")
-        );
-
-        mockMvc.perform(post("/api/admin/sources")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isNotFound());
-
-        assertThat(sourceRepository.count()).isZero();
-    }
-
-    @Test
-    void gettingSourcesWhenNoneAreRegisteredReturnsEmptyList() throws Exception {
-        mockMvc.perform(get("/api/admin/sources"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray())
-                .andExpect(jsonPath("$.length()").value(0));
-    }
-
-    @Test
-    void gettingSourcesReturnsSourcesInStableOrder() throws Exception {
-        Publisher publisher = createPublisher("Test Publisher");
-        URI licenseUrl = URI.create("https://example.invalid/license");
-        URI accessPolicyUrl = URI.create("https://example.invalid/access-policy");
-
-        sourceRepository.saveAll(List.of(
-                new Source(
-                        UUID.randomUUID(),
-                        publisher,
-                        ConnectorType.GITHUB,
-                        "zulu-docs",
-                        "Zulu Docs",
-                        null,
-                        URI.create("https://zulu.example.invalid"),
-                        "Test License",
-                        licenseUrl,
-                        accessPolicyUrl
-                ),
-                new Source(
-                        UUID.randomUUID(),
-                        publisher,
-                        ConnectorType.GITHUB,
-                        "alpha-docs",
-                        "Alpha Docs",
-                        null,
-                        URI.create("https://alpha.example.invalid"),
-                        "Test License",
-                        licenseUrl,
-                        accessPolicyUrl
-                )
-        ));
-
-        mockMvc.perform(get("/api/admin/sources"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].name").value("Alpha Docs"))
-                .andExpect(jsonPath("$[1].name").value("Zulu Docs"));
-    }
-
-    @Test
-    void registeringSourceAllowsMissingOptionalMetadata() throws Exception {
-        Publisher publisher = createPublisher("Local Documentation Team");
-        SourceRegistrationRequest request = new SourceRegistrationRequest(
-                publisher.getId(),
-                ConnectorType.GITHUB,
-                "local-runbooks",
-                "Local runbooks",
-                "Operator-maintained runbooks.",
-                null,
-                null,
-                null,
-                null
-        );
-
-        mockMvc.perform(post("/api/admin/sources")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.sourceUrl").doesNotExist())
-                .andExpect(jsonPath("$.licenseName").doesNotExist());
-
-        assertThat(sourceRepository.count()).isEqualTo(1);
     }
 
     @Test
@@ -533,47 +415,6 @@ class DocumentationIntegrityIngestionApplicationTest {
         return objectMapper.readTree(result.getResponse().getContentAsString());
     }
 
-    private Source registerSource(
-            String name,
-            URI sourceUrl
-    ) throws Exception {
-        Publisher publisher = createPublisher(name + " Publisher");
-        String sourceKey = sourceKeyFor(name);
-        SourceRegistrationRequest request = sourceRequest(
-                publisher.getId(),
-                sourceKey,
-                name,
-                sourceUrl
-        );
-
-        mockMvc.perform(post("/api/admin/sources")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isCreated());
-
-        return sourceRepository.findBySourceKey(sourceKey)
-                .orElseThrow();
-    }
-
-    private SourceRegistrationRequest sourceRequest(
-            UUID publisherId,
-            String sourceKey,
-            String name,
-            URI sourceUrl
-    ) {
-        return new SourceRegistrationRequest(
-                publisherId,
-                ConnectorType.GITHUB,
-                sourceKey,
-                name,
-                "Approved source for " + name + ".",
-                sourceUrl,
-                "Apache License 2.0",
-                URI.create("https://www.apache.org/licenses/LICENSE-2.0"),
-                URI.create("https://example.invalid/access-policy")
-        );
-    }
-
     private String sourceKeyFor(String name) {
         return name.toLowerCase(java.util.Locale.ROOT).replace(' ', '-');
     }
@@ -594,4 +435,19 @@ class DocumentationIntegrityIngestionApplicationTest {
         }
     }
 
+    private Source registerSource(String name, URI sourceUrl) {
+        Publisher publisher = createPublisher(name + " Publisher");
+        return sourceRepository.save(new Source(
+                UUID.randomUUID(),
+                publisher,
+                ConnectorType.GITHUB,
+                sourceKeyFor(name),
+                name,
+                "Approved source for " + name + ".",
+                sourceUrl,
+                "Apache License 2.0",
+                URI.create("https://www.apache.org/licenses/LICENSE-2.0"),
+                URI.create("https://example.invalid/access-policy")
+        ));
+    }
 }

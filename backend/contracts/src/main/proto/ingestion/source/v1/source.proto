@@ -19,8 +19,7 @@ message Source {
   optional string access_policy_url = 10;
 }
 
-message ListSourcesRequest {
-}
+message ListSourcesRequest {}
 
 message ListSourcesResponse {
   repeated Source sources = 1;

@@ -1,5 +1,6 @@
-package io.github.alekseigrindev.documentationintegrity.api.ingestion.source;
+package io.github.alekseigrindev.documentationintegrity.api.ingestion;
 
+import io.github.alekseigrindev.documentationintegrity.contracts.ingestion.publisher.v1.PublisherServiceGrpc;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
 import org.springframework.context.annotation.Bean;
@@ -26,5 +27,12 @@ public class IngestionGrpcClientConfig {
             ManagedChannel ingestionChanel
     ) {
         return SourceServiceGrpc.newBlockingStub(ingestionChanel);
+    }
+
+    @Bean
+    public PublisherServiceGrpc.PublisherServiceBlockingStub publisherStub(
+            ManagedChannel ingestionChanel
+    ) {
+        return PublisherServiceGrpc.newBlockingStub(ingestionChanel);
     }
 }

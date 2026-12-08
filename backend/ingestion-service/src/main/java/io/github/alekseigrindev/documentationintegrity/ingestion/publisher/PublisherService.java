@@ -1,6 +1,7 @@
 package io.github.alekseigrindev.documentationintegrity.ingestion.publisher;
 
 import io.github.alekseigrindev.documentationintegrity.ingestion.command.PublisherRegistration;
+import io.github.alekseigrindev.documentationintegrity.ingestion.command.PublisherUpdate;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -48,8 +49,8 @@ public class PublisherService {
     }
 
     @Transactional
-    public Publisher update(UUID publisherId, PublisherRegistration publisherRegistration) {
-        String normalizedName = publisherRegistration.name().strip();
+    public Publisher update(UUID publisherId, PublisherUpdate publisherUpdate) {
+        String normalizedName = publisherUpdate.name().strip();
 
         Publisher publisher = publisherRepository.findById(publisherId)
                 .orElseThrow(() -> new EntityNotFoundException(

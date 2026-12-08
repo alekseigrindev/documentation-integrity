@@ -1,18 +1,25 @@
 package io.github.alekseigrindev.documentationintegrity.ingestion.publisher;
 
+import io.github.alekseigrindev.documentationintegrity.contracts.ingestion.publisher.v1.RegisterPublisherRequest;
+import io.github.alekseigrindev.documentationintegrity.contracts.ingestion.publisher.v1.UpdatePublisherRequest;
 import io.github.alekseigrindev.documentationintegrity.ingestion.command.PublisherRegistration;
-import io.github.alekseigrindev.documentationintegrity.ingestion.web.admin.publisher.PublisherRegistrationRequest;
-import io.github.alekseigrindev.documentationintegrity.ingestion.web.admin.publisher.PublisherResponse;
+import io.github.alekseigrindev.documentationintegrity.ingestion.command.PublisherUpdate;
 import org.mapstruct.Mapper;
-
-import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface PublisherMapper {
 
-    PublisherRegistration toPublisherRegistration(PublisherRegistrationRequest request);
 
-    PublisherResponse toResponse(Publisher publisher);
+    default io.github.alekseigrindev.documentationintegrity.contracts.ingestion.publisher.v1.Publisher toProto(
+            Publisher publisher
+    ) {
+        return io.github.alekseigrindev.documentationintegrity.contracts.ingestion.publisher.v1.Publisher.newBuilder()
+                .setId(publisher.getId().toString())
+                .setName(publisher.getName())
+                .build();
+    }
 
-    List<PublisherResponse> toResponseList(List<Publisher> publishers);
+    PublisherRegistration toPublisherRegistration(RegisterPublisherRequest request);
+
+    PublisherUpdate toPublisherUpdate(UpdatePublisherRequest request);
 }

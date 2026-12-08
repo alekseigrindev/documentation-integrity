@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package documentationintegrity.ingestion.publisher.v1;
+
+option java_multiple_files = true;
+option java_package = "io.github.alekseigrindev.documentationintegrity.contracts.ingestion.publisher.v1";
+
+message Publisher {
+  string id = 1;
+  string name = 2;
+}
+
+message ListPublishersRequest {}
+
+message ListPublishersResponse {
+  repeated Publisher publishers = 1;
+}
+
+message RegisterPublisherRequest {
+  string name = 1;
+}
+
+message RegisterPublisherResponse {
+  Publisher publisher = 1;
+  bool created = 2;
+}
+
+message UpdatePublisherRequest {
+  string publisher_id = 1;
+  string name = 2;
+}
+
+message UpdatePublisherResponse {
+  Publisher publisher = 1;
+}
+
+service PublisherService {
+  rpc ListPublishers(ListPublishersRequest) returns(ListPublishersResponse);
+  rpc RegisterPublisher(RegisterPublisherRequest) returns(RegisterPublisherResponse);
+  rpc UpdatePublisher(UpdatePublisherRequest) returns(UpdatePublisherResponse);
+}
+

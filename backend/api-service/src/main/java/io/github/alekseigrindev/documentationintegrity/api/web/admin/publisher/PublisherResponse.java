@@ -1,4 +1,4 @@
-package io.github.alekseigrindev.documentationintegrity.ingestion.web.admin.publisher;
+package io.github.alekseigrindev.documentationintegrity.api.web.admin.publisher;
 
 import java.util.UUID;
 

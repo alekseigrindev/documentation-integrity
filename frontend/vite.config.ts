@@ -8,6 +8,8 @@ export default defineConfig({
       // Source CRUD (list, register, update) moved to api-service.
       // Regex keys start with '^'; the first matching key wins, so this goes first.
       '^/api/admin/sources(/[^/]+)?$': 'http://localhost:8080',
+      // Publisher CRUD moved to api-service.
+      '/api/admin/publishers': 'http://localhost:8080',
       // Everything else is still served by ingestion-service.
       '/api': 'http://localhost:27394',
     },

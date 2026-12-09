@@ -10,6 +10,8 @@ export default defineConfig({
       '^/api/admin/sources(/[^/]+)?$': 'http://localhost:8080',
       // Publisher CRUD moved to api-service.
       '/api/admin/publishers': 'http://localhost:8080',
+      // Connector catalog moved to api-service.
+      '/api/admin/connectors': 'http://localhost:8080',
       // Everything else is still served by ingestion-service.
       '/api': 'http://localhost:27394',
     },

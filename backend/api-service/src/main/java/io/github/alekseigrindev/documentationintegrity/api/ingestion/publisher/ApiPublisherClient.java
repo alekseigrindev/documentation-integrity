@@ -8,7 +8,6 @@ import io.github.alekseigrindev.documentationintegrity.api.web.admin.publisher.P
 import io.github.alekseigrindev.documentationintegrity.contracts.ingestion.publisher.v1.*;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

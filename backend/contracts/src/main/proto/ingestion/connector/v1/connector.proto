@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package documentationintegrity.ingestion.connector.v1;
+
+option java_multiple_files = true;
+option java_package = "io.github.alekseigrindev.documentationintegrity.contracts.ingestion.connector.v1";
+
+message Connector {
+  string type = 1;
+  string description = 2;
+}
+
+message ListConnectorsRequest {}
+
+message ListConnectorsResponse {
+  repeated Connector connectors = 1;
+}
+
+service ConnectorService {
+  rpc ListConnectors(ListConnectorsRequest) returns (ListConnectorsResponse);
+}

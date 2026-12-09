@@ -1,5 +1,6 @@
 package io.github.alekseigrindev.documentationintegrity.api.ingestion;
 
+import io.github.alekseigrindev.documentationintegrity.contracts.ingestion.connector.v1.ConnectorServiceGrpc;
 import io.github.alekseigrindev.documentationintegrity.contracts.ingestion.publisher.v1.PublisherServiceGrpc;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
@@ -34,5 +35,12 @@ public class IngestionGrpcClientConfig {
             ManagedChannel ingestionChanel
     ) {
         return PublisherServiceGrpc.newBlockingStub(ingestionChanel);
+    }
+
+    @Bean
+    public ConnectorServiceGrpc.ConnectorServiceBlockingStub connectorStub(
+            ManagedChannel ingestionChanel
+    ) {
+        return ConnectorServiceGrpc.newBlockingStub(ingestionChanel);
     }
 }

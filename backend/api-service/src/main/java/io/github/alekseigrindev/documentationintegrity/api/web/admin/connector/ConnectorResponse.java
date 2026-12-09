@@ -1,4 +1,4 @@
-package io.github.alekseigrindev.documentationintegrity.ingestion.web.admin.connector;
+package io.github.alekseigrindev.documentationintegrity.api.web.admin.connector;
 
 public record ConnectorResponse(
         String type,

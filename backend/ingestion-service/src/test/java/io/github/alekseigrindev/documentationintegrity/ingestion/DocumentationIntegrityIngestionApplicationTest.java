@@ -15,6 +15,7 @@ import io.github.alekseigrindev.documentationintegrity.ingestion.web.admin.docum
 import io.github.alekseigrindev.documentationintegrity.ingestion.web.admin.document.UploadedDocumentImportMetadata;
 import io.github.alekseigrindev.documentationintegrity.ingestion.web.admin.run.IngestionRunRequest;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -102,6 +103,7 @@ class DocumentationIntegrityIngestionApplicationTest {
     }
 
     @Test
+    @Disabled("Sync moves to api-service and Kafka in M10T5; the ingestion POST endpoint is disabled")
     void synchronizingTheSameGitHubFixtureTwiceDoesNotDuplicateDocuments() throws Exception {
         Source source = registerSource(
                 "GitHub Actions Fixture",
@@ -140,6 +142,7 @@ class DocumentationIntegrityIngestionApplicationTest {
     }
 
     @Test
+    @Disabled("Document import is temporarily disabled until uploads go through api-service and Kafka")
     void localDirectoryImportIsIdempotentAndReturnsCitablePassages()
             throws Exception {
         Source source = registerSource(
@@ -208,6 +211,7 @@ class DocumentationIntegrityIngestionApplicationTest {
     }
 
     @Test
+    @Disabled("Document import is temporarily disabled until uploads go through api-service and Kafka")
     void changedUploadReplacesChunksWithoutChangingLogicalDocumentIdentity()
             throws Exception {
         Source source = registerSource(
@@ -263,6 +267,7 @@ class DocumentationIntegrityIngestionApplicationTest {
     }
 
     @Test
+    @Disabled("Document import is temporarily disabled until uploads go through api-service and Kafka")
     void bothInputPathsCanSynchronizeTheSameSource()
             throws Exception {
         Source source = registerSource(
@@ -312,6 +317,7 @@ class DocumentationIntegrityIngestionApplicationTest {
     }
 
     @Test
+    @Disabled("Document import is temporarily disabled until uploads go through api-service and Kafka")
     void failedUploadIsObservableAndLeavesCurrentDocumentSearchable()
             throws Exception {
         Source source = registerSource(

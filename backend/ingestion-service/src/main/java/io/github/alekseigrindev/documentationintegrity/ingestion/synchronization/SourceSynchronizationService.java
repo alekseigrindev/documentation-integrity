@@ -8,10 +8,10 @@ import io.github.alekseigrindev.documentationintegrity.ingestion.run.IngestionRu
 import io.github.alekseigrindev.documentationintegrity.ingestion.run.IngestionRunChangeCounts;
 import io.github.alekseigrindev.documentationintegrity.ingestion.run.IngestionRunService;
 import io.github.alekseigrindev.documentationintegrity.ingestion.source.Source;
-import io.github.alekseigrindev.documentationintegrity.ingestion.source.SourceRepository;
 import io.github.alekseigrindev.documentationintegrity.ingestion.importing.ImportOutcome;
-import jakarta.persistence.EntityNotFoundException;
+import io.github.alekseigrindev.documentationintegrity.ingestion.source.SourceService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,40 +20,30 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.util.stream.IntStream;
 
 /**
  * Synchronizes all supported documents belonging to one registered source.
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class SourceSynchronizationService {
 
-    private static final Logger LOGGER =
-            LoggerFactory.getLogger(SourceSynchronizationService.class);
-
-    private final SourceRepository sourceRepository;
+    private final SourceService sourceService;
     private final IngestionRunService ingestionRunService;
     private final DocumentImportService documentImportService;
     private final List<SourceScanner> sourceScanners;
 
     @Transactional
-    public IngestionRun synchronize(UUID sourceId) {
-        Source source = sourceRepository.findById(sourceId)
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "Source was not found: " + sourceId
-                ));
-
-        UUID runId = ingestionRunService.start(source.getId());
+    public IngestionRun synchronize(UUID runId) {
+        IngestionRun ingestionRun = ingestionRunService.get(runId);
+        Source source = sourceService.get(ingestionRun.getSourceId());
 
         try (Stream<AcquiredDocument> documents = scannerFor(source).scan(source)) {
             List<AcquiredDocument> scannedDocuments = documents.toList();
 
-            LOGGER.info(
+            log.info(
                     "Synchronizing Source {} containing {} documents",
                     source.getId(),
                     scannedDocuments.size()
@@ -75,7 +65,7 @@ public class SourceSynchronizationService {
                                         || completedDocuments
                                         == scannedDocuments.size()) {
 
-                                    LOGGER.info(
+                                    log.info(
                                             "Source {} progress: document {}/{}, outcome {}",
                                             source.getId(),
                                             completedDocuments,

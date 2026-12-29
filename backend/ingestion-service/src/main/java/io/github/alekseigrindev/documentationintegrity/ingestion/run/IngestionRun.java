@@ -29,11 +29,17 @@ public class IngestionRun {
     @Column(name = "source_id", nullable = false)
     private UUID sourceId;
 
+    @Column(name = "idempotency_key", nullable = false)
+    private String idempotencyKey;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private IngestionRunStatus status;
 
-    @Column(name = "started_at", nullable = false)
+    @Column(name = "queued_at", nullable = false)
+    private Instant queuedAt;
+
+    @Column(name = "started_at")
     private Instant startedAt;
 
     @Column(name = "finished_at")

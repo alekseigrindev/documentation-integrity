@@ -137,4 +137,13 @@ public class SourceService {
 
         return sourceUrl;
     }
+
+    public Source get(UUID sourceId) {
+        return sourceRepository.findById(sourceId)
+                .orElseThrow(
+                        () -> new EntityNotFoundException(
+                                "Source with ID " + sourceId + " not found"
+                        )
+                );
+    }
 }

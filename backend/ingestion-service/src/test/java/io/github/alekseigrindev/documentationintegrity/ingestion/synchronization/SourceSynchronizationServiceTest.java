@@ -12,14 +12,13 @@ import io.github.alekseigrindev.documentationintegrity.ingestion.run.IngestionRu
 import io.github.alekseigrindev.documentationintegrity.ingestion.run.IngestionRunChangeCounts;
 import io.github.alekseigrindev.documentationintegrity.ingestion.run.IngestionRunService;
 import io.github.alekseigrindev.documentationintegrity.ingestion.source.Source;
-import io.github.alekseigrindev.documentationintegrity.ingestion.source.SourceRepository;
+import io.github.alekseigrindev.documentationintegrity.ingestion.source.SourceService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
 
@@ -30,7 +29,7 @@ import static org.mockito.Mockito.*;
 class SourceSynchronizationServiceTest {
 
     @Mock
-    private SourceRepository sourceRepository;
+    private SourceService sourceService;
 
     @Mock
     private IngestionRunService ingestionRunService;
@@ -55,14 +54,15 @@ class SourceSynchronizationServiceTest {
 
         SourceSynchronizationService synchronizationService =
                 new SourceSynchronizationService(
-                        sourceRepository,
+                        sourceService,
                         ingestionRunService,
                         documentImportService,
                         List.of(sourceScanner)
                 );
 
-        when(sourceRepository.findById(sourceId)).thenReturn(Optional.of(source));
-        when(ingestionRunService.start(sourceId)).thenReturn(runId);
+        when(ingestionRunService.get(runId)).thenReturn(ingestionRun);
+        when(ingestionRun.getSourceId()).thenReturn(sourceId);
+        when(sourceService.get(sourceId)).thenReturn(source);
         when(sourceScanner.connectorType()).thenReturn(ConnectorType.GITHUB);
         when(sourceScanner.scan(source)).thenReturn(Stream.of(
                 createdDocument,
@@ -77,9 +77,8 @@ class SourceSynchronizationServiceTest {
                 .thenReturn(documentStateResult(ImportOutcome.UNCHANGED));
         when(documentImportService.removeDocumentsMissingFromScan(eq(source), anySet()))
                 .thenReturn(2L);
-        when(ingestionRunService.get(runId)).thenReturn(ingestionRun);
 
-        synchronizationService.synchronize(sourceId);
+        synchronizationService.synchronize(runId);
 
         verify(ingestionRunService).succeed(
                 runId,
@@ -95,14 +94,15 @@ class SourceSynchronizationServiceTest {
 
         SourceSynchronizationService synchronizationService =
                 new SourceSynchronizationService(
-                        sourceRepository,
+                        sourceService,
                         ingestionRunService,
                         documentImportService,
                         List.of(sourceScanner)
         );
 
-        when(sourceRepository.findById(sourceId)).thenReturn(Optional.of(source));
-        when(ingestionRunService.start(sourceId)).thenReturn(runId);
+        when(ingestionRunService.get(runId)).thenReturn(ingestionRun);
+        when(ingestionRun.getSourceId()).thenReturn(sourceId);
+        when(sourceService.get(sourceId)).thenReturn(source);
         when(sourceScanner.connectorType()).thenReturn(ConnectorType.GITHUB);
         when(sourceScanner.scan(source)).thenReturn(Stream.concat(
                 Stream.of(document()),
@@ -111,7 +111,7 @@ class SourceSynchronizationServiceTest {
                 })
         ));
 
-        assertThatThrownBy(() -> synchronizationService.synchronize(sourceId))
+        assertThatThrownBy(() -> synchronizationService.synchronize(runId))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Fixture scan failed");
 

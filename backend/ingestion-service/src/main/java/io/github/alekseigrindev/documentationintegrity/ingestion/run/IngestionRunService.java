@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.UncheckedIOException;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -26,12 +27,15 @@ public class IngestionRunService {
     private final Clock clock;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public UUID start(UUID sourceId) {
+    public UUID start(UUID sourceId, String idempotencyKey) {
+        Instant now = clock.instant();
         IngestionRun run = new IngestionRun(
                 UUID.randomUUID(),
                 sourceId,
-                IngestionRunStatus.RUNNING,
-                clock.instant(),
+                idempotencyKey,
+                IngestionRunStatus.QUEUED,
+                now,
+                null,
                 null,
                 null,
                 null,

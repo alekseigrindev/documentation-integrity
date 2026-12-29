@@ -66,35 +66,37 @@ public class DocumentImportService {
         );
     }
 
+    //
     private <I> DocumentImportResult importDocument(
             UUID sourceId,
             DocumentConnector<I> connector,
             I input
     ) {
-        Source source = sourceRepository.findById(sourceId)
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "Source was not found: " + sourceId
-                ));
-
-        UUID runId = ingestionRunService.start(source.getId());
-
-        try {
-            AcquiredDocument acquiredDocument = connector.acquire(input);
-            DocumentStateResult stateResult =
-                    importAcquiredDocument(source, acquiredDocument);
-
-            ingestionRunService.succeed(runId, changeCountsFor(stateResult.outcome()));
-
-            return new DocumentImportResult(
-                    runId,
-                    stateResult.document(),
-                    stateResult.chunkCount(),
-                    stateResult.outcome()
-            );
-        } catch (RuntimeException exception) {
-            ingestionRunService.fail(runId, exception);
-            throw exception;
-        }
+        throw new UnsupportedOperationException("Document import is temporarily disabled");
+//        Source source = sourceRepository.findById(sourceId)
+//                .orElseThrow(() -> new EntityNotFoundException(
+//                        "Source was not found: " + sourceId
+//                ));
+//
+//        UUID runId = ingestionRunService.start(source.getId());
+//
+//        try {
+//            AcquiredDocument acquiredDocument = connector.acquire(input);
+//            DocumentStateResult stateResult =
+//                    importAcquiredDocument(source, acquiredDocument);
+//
+//            ingestionRunService.succeed(runId, changeCountsFor(stateResult.outcome()));
+//
+//            return new DocumentImportResult(
+//                    runId,
+//                    stateResult.document(),
+//                    stateResult.chunkCount(),
+//                    stateResult.outcome()
+//            );
+//        } catch (RuntimeException exception) {
+//            ingestionRunService.fail(runId, exception);
+//            throw exception;
+//        }
     }
 
     public long removeDocumentsMissingFromScan(Source source, Set<UUID> retainedDocumentIds) {

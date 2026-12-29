@@ -4,7 +4,7 @@ import java.util.UUID;
 
 public record SourceSynchronizationCommand(
         int schemaVersion,
-        UUID runId,
+        String idempotencyKey,
         UUID sourceId
 ) {
 }

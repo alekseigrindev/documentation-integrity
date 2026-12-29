@@ -25,6 +25,16 @@ spring:
       max-file-size: ${DOCUMENTATION_MULTIPART_MAX_FILE_SIZE:1MB}
       max-request-size: ${DOCUMENTATION_MULTIPART_MAX_REQUEST_SIZE:2MB}
 
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
+    consumer:
+      group-id: ingestion-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+      properties:
+        "[spring.json.trusted.packages]": io.github.alekseigrindev.documentationintegrity.contracts.ingestion
+
 documentation-integrity:
   import:
     checkout-root: ${DOCUMENTATION_CHECKOUT_ROOT}

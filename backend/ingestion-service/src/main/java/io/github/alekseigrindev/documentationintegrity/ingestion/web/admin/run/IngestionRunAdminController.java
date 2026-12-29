@@ -25,13 +25,13 @@ public class IngestionRunAdminController {
     private final IngestionRunMapper ingestionRunMapper;
     private final SourceSynchronizationService sourceSynchronizationService;
 
-    @PostMapping
-    public ResponseEntity<IngestionRunResponse> runIngestion(
-            @Valid @RequestBody IngestionRunRequest request
-    ) {
-        IngestionRun run = sourceSynchronizationService.synchronize(request.sourceId());
-        return ResponseEntity.status(HttpStatus.CREATED).body(ingestionRunMapper.toResponse(run));
-    }
+//    @PostMapping
+//    public ResponseEntity<IngestionRunResponse> runIngestion(
+//            @Valid @RequestBody IngestionRunRequest request
+//    ) {
+//        IngestionRun run = sourceSynchronizationService.synchronize(request.sourceId());
+//        return ResponseEntity.status(HttpStatus.CREATED).body(ingestionRunMapper.toResponse(run));
+//    }
 
     @GetMapping("/{runId}")
     public IngestionRunResponse get(@PathVariable UUID runId) {

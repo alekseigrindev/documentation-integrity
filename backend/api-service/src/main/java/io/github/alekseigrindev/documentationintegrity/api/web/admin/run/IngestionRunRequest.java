@@ -1,11 +1,11 @@
 package io.github.alekseigrindev.documentationintegrity.api.web.admin.run;
 
-import java.util.UUID;
-
 import jakarta.validation.constraints.NotNull;
 
+import java.util.UUID;
+
 public record IngestionRunRequest(
-    @NotNull UUID requestId,
+    @NotNull UUID idempotencyKey,
     @NotNull UUID sourceId
 ) {
 }

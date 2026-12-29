@@ -9,6 +9,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 @RestController
@@ -24,13 +25,13 @@ public class IngestionRunAdminController {
     ) {
         SourceSynchronizationCommand command = new SourceSynchronizationCommand(
                 1,
-                request.requestId(),
+                request.idempotencyKey().toString(),
                 request.sourceId()
         );
         return sourceSynchronizationPublisher.publish(command)
                 .thenApply(ignored -> ResponseEntity.accepted().body(
                         new IngestionRunAcceptedResponse(
-                                command.runId(),
+                                request.idempotencyKey(),
                                 command.sourceId()
                         )
                 ));
